@@ -1,0 +1,76 @@
+[+  0s] IMPRIMATUR  ../demo-repo  9dce782 -> 8f388b6
+[+  0s] >> instrument git-archaeologist (history) starting
+[+ 15s] << instrument git-archaeologist: SUPPORTED in 14.8s
+[+ 15s] >> instrument incident-reenactment (execution) starting
+[+ 35s] << instrument incident-reenactment: SUPPORTED in 19.9s
+[+ 35s] >> instrument test-gap-hunter (testgen) starting
+[+ 94s] << instrument test-gap-hunter: SUPPORTED in 59.0s
+
+recon: 5 cold reads by groq/gpt-oss-120b at 9dce782
+
+=== git-archaeologist (history)  ->  SUPPORTED
+  [verified] 6c0a980 "Add retry-with-timeout for payment gateway calls" (Marcus Ohlsson, 2026-09-08) changed the suspected code; its message and diff mention none of [cancel, abort, signal, idempotency, dedup]
+      case-insensitive text search over the commit message and the traced diff
+  [verified] "idempotency" already appeared in src/gateway.js at the parent of 6c0a980, yet that change never mentions it: the capability existed and the change did not use it
+      git grep at 6c0a980^ (present) + text search of the commit (absent)
+  [verified] Why it was written this way: The checkout code was originally scaffolded to charge the cart total through the payment gateway and then record an order.
+      quotes found verbatim: 553999a message: "Checkout charges the cart total through the payment gateway and record"
+  [verified] Why it was written this way: In that original checkout implementation, the gateway charge request was built from the calculated amount and the cart customer id.
+      quotes found verbatim: 553999a diff: "const charge = await gateway.charge({ amount, customer: cart.customerI"
+  [verified] Why it was written this way: The order record was intended to keep the customer, items, amount, payment charge id, and the cart id as requestId.
+      quotes found verbatim: 553999a diff: "return orders.create({
++      customerId: cart.customerId,
++      item"
+  [verified] Why it was written this way: The original checkout change does not show an idempotency key being sent to the payment gateway; the shown charge payload contains amount and customer only.
+      quotes found verbatim: 553999a diff: "gateway.charge({ amount, customer: cart.customerId });"
+  [verified] Why it was written this way: The retry helper was added because support had observed customers stuck on the checkout spinner when the gateway was slow.
+      quotes found verbatim: 6c0a980 message: "Support was seeing customers stuck on the checkout spinner whenever th"
+  [verified] Why it was written this way: The author was trying to give each gateway attempt a 60ms budget, retry up to twice, and use a short backoff so a single slow call would not block checkout.
+      quotes found verbatim: 6c0a980 message: "Give each attempt a 60ms budget and retry up to twice with a short bac" | 6c0a980 diff: "export async function withRetry(fn, { timeoutMs = 60, retries = 2, bac"
+  [verified] Why it was written this way: The retry helper implements the timeout by racing the operation against a timer promise.
+      quotes found verbatim: 6c0a980 diff: "return await Promise.race([fn(), timeout]);" | 6c0a980 diff: "timer = setTimeout(() => reject(new TimeoutError(timeoutMs)), timeoutM"
+  [verified] Why it was written this way: When an attempt fails or times out, the helper records the error and, if retries remain, waits for the configured backoff before the next attempt.
+      quotes found verbatim: 6c0a980 diff: "lastError = err;
++      if (attempt < retries) await sleep(backoffMs);"
+  [verified] Why it was written this way: The retry change does not show cancellation of the original operation after timeout; the shown code races fn() with timeout and then clears only the timer.
+      quotes found verbatim: 6c0a980 diff: "return await Promise.race([fn(), timeout]);" | 6c0a980 diff: "finally {
++      clearTimeout(timer);
++    }"
+  [verified] Why it was written this way: The retry change also does not show adding any idempotency data to checkout's gateway charge call; the only shown payment-call change is the separate retry helper.
+      quotes found verbatim: 553999a diff: "const charge = await gateway.charge({ amount, customer: cart.customerI" | 6c0a980 message: "Add retry-with-timeout for payment gateway calls"
+
+=== incident-reenactment (execution)  ->  SUPPORTED
+  [verified] Recon prior: top hypothesis "Missing idempotency key on checkout leads to duplicate charges on retries": 4 of 5 independent cold reads (an agreement count, not a probability; not used in the safety decision)
+      counted from distinct runs in the recon result for base commit 9dce782 (groq/gpt-oss-120b)
+  [verified] Tie-sensitivity: Top two clusters tie at 4 of 5. Their order is decided by a tie-break, and the clusterer's forced single-cluster assignment can move a score by one read (r4h1 at src/retry.js:10-31 is filed in cluster 1 but sits in cluster 2's file).
+      computed mechanically from the clusters' member locations
+  [verified] Measured execution delta: Mean duplicate-order rate 11.08% before (443 duplicate orders in 4000 requests, 20 trials) vs 0.00% after (0 in 4000 requests, 20 trials). Before range 6.50%-14.50%; 95% interval for the before mean 10.16%-11.99% (t-interval over trials). After: 0 duplicates in 4000 requests, so the true per-request rate is below 0.075% at 95% confidence (one-sided, independence assumed); per 200-request trial, the chance of any duplicate is below 13.9% at 95% confidence (n=20 trials).
+      real runs of the repo's own harness in throwaway worktrees at 9dce782 and 8f388b6; same options and seeds; harness sha256 identical=true
+  [verified] Change 8f388b6 is supported as safe over 9dce782
+      pass same-harness-and-options; pass failure-reproduced-before; pass every-after-trial-below-every-before-trial; pass after-bound-tight-enough
+
+=== test-gap-hunter (testgen)  ->  SUPPORTED
+  [verified] Existing suite at 9dce782 (test/checkout.test.js): 1 test(s), all pass
+      measured: node --test in a throwaway worktree, exit code 0
+  [verified] New test test/retry-timeout-side-effects.test.js at base 9dce782: passed 0/5, failed on an assertion 5/5, crashed 0/5
+      measured: 5 runs in a throwaway worktree (0 crash-repair attempt(s) used)
+  [verified] New test test/retry-timeout-side-effects.test.js at fix 8f388b6: passed 5/5
+      measured: 5 runs in a throwaway worktree
+  [verified] The new test closes the coverage gap: it fails on the buggy commit and passes on the fixed one
+      fails by assertion 5/5 at base, passes 5/5 at fix
+
+=== SHIP: an agent calls apply_fix; TrueForge pauses it; the evidence gate decides
+[+ 94s] TrueForge session 01m3em0ywanax9p1svxpcg2gpj: sending the task to the agent
+[+ 96s] turn 01m3em0ywgk53vxt60v86yc5fp ended: done
+[+ 96s] TrueForge PAUSED the turn: tool.approval_required for apply_fix({"repoPath":"../demo-repo","baseRef":"9dce782","fixRef":"8f388b6"})
+[+ 96s] evidence gate: checking real evidence for this exact action...
+[+ 96s] evidence gate -> ALLOW: evidence sufficient: measured 11.08% -> 0.00% mean duplicate-order rate (4000 requests each; evidence generated 61s ago by a real run for this exact commit pair); all 4 checks passed
+[+ 96s] resuming the paused turn with user.tool_approval (allow)
+[+ 97s] turn 01m3em10wx2vz6rr6kbpw3hgyg ended: done
+
+apply_fix executed for 8f388b6 over 9dce782 (receipt recorded; target repo not modified in this demo)
+
+[Imprimatur] cleared by evidence: evidence sufficient: measured 11.08% -> 0.00% mean duplicate-order rate (4000 requests each; evidence generated 61s ago by a real run for this exact commit pair); all 4 checks passed
+
+[+ 97s] receipts: 6 -> 7  (agent attempts: 1)
+-> .run/report-9dce782-8f388b6.json

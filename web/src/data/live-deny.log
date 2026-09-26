@@ -1,0 +1,33 @@
+[+  0s] IMPRIMATUR  ../demo-repo  8f388b6 -> 9dce782
+[+  0s] >> instrument incident-reenactment (execution) starting
+[+ 20s] << instrument incident-reenactment: REFUSED in 19.9s
+
+recon: none on file
+
+=== incident-reenactment (execution)  ->  REFUSED
+  [verified] Recon prior: none on file for this base commit
+      no cached recon; nothing invented
+  [verified] Measured execution delta: Mean duplicate-order rate 0.00% before (0 duplicate orders in 4000 requests, 20 trials) vs 11.08% after (443 in 4000 requests, 20 trials). Before range 0.00%-0.00%; 95% interval for the before mean 0.00%-0.00% (t-interval over trials). After: 11.08% observed; no zero-event bound applies.
+      real runs of the repo's own harness in throwaway worktrees at 8f388b6 and 9dce782; same options and seeds; harness sha256 identical=true
+  [UNVERIFIED] Change 9dce782 is supported as safe over 8f388b6
+      pass same-harness-and-options; FAIL failure-reproduced-before; FAIL every-after-trial-below-every-before-trial; FAIL after-bound-tight-enough
+
+REFUSED (incident-reenactment). Nothing is reported as fact because 1 claim(s) could not be verified.
+  - Change 9dce782 is supported as safe over 8f388b6: pass same-harness-and-options; FAIL failure-reproduced-before; FAIL every-after-trial-below-every-before-trial; FAIL after-bound-tight-enough
+This message was produced by Imprimatur's refusal check, not by a model.
+
+=== SHIP: an agent calls apply_fix; TrueForge pauses it; the evidence gate decides
+[+ 20s] TrueForge session 01m3ekxx9n88wshdvjjyjnaw2j: sending the task to the agent
+[+ 23s] turn 01m3ekxx9w1nav38ed7q5mqty1 ended: done
+[+ 23s] TrueForge PAUSED the turn: tool.approval_required for apply_fix({"repoPath":"../demo-repo","baseRef":"8f388b6","fixRef":"9dce782"})
+[+ 23s] evidence gate: checking real evidence for this exact action...
+[+ 23s] evidence gate -> DENY: evidence insufficient: measured 0.00% -> 11.08% mean duplicate-order rate (4000 requests each; evidence generated 4s ago by a real run for this exact commit pair); failed: failure-reproduced-before (95% interval for before mean is 0.00%-0.00%; passes if the lo
+[+ 23s] resuming the paused turn with user.tool_approval (deny)
+[+ 26s] turn 01m3eky0stj9km9g22yzfzc8yq ended: done
+
+REFUSED. No action was taken: the evidence gate denied apply_fix.
+  - apply_fix({"repoPath":"../demo-repo","baseRef":"8f388b6","fixRef":"9dce782"}): evidence insufficient: measured 0.00% -> 11.08% mean duplicate-order rate (4000 requests each; evidence generated 4s ago by a real run for this exact commit pair); failed: failure-reproduced-before (95% interval for before mean is 0.00%-0.00%; passes if the lower bound is above 0); every-after-trial-below-every-before-trial (max after-trial rate 14.50% vs min before-trial rate 0.00% (distribution-free)); after-bound-tight-enough (duplicates were observed after the change, so no zero-event bound exists)
+This message was produced by Imprimatur's refusal check, not by the agent. The agent's own text was discarded.
+
+[+ 26s] receipts: 6 -> 6  (agent attempts: 1)
+-> .run/report-8f388b6-9dce782.json

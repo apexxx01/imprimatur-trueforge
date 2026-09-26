@@ -1,0 +1,106 @@
+{
+  "recon": null,
+  "reports": [
+    {
+      "claims": [
+        {
+          "text": "Recon prior: none on file for this base commit",
+          "verified": true,
+          "how": "no cached recon; nothing invented"
+        },
+        {
+          "text": "Measured execution delta: Mean duplicate-order rate 0.00% before (0 duplicate orders in 4000 requests, 20 trials) vs 11.08% after (443 in 4000 requests, 20 trials). Before range 0.00%-0.00%; 95% interval for the before mean 0.00%-0.00% (t-interval over trials). After: 11.08% observed; no zero-event bound applies.",
+          "verified": true,
+          "how": "real runs of the repo's own harness in throwaway worktrees at 8f388b6 and 9dce782; same options and seeds; harness sha256 identical=true"
+        },
+        {
+          "text": "Change 9dce782 is supported as safe over 8f388b6",
+          "verified": false,
+          "how": "pass same-harness-and-options; FAIL failure-reproduced-before; FAIL every-after-trial-below-every-before-trial; FAIL after-bound-tight-enough"
+        }
+      ],
+      "dropped": [],
+      "summary": "EVIDENCE  8f388b6 -> 9dce782\n\n(1) RECON PRIOR  [agreement count, not a probability; not used in the sufficiency checks]\n    none: no recon exists for this base commit\n\n(2) EXECUTION DELTA  [measured]\n    Mean duplicate-order rate 0.00% before (0 duplicate orders in 4000 requests, 20 trials) vs 11.08% after (443 in 4000 requests, 20 trials). Before range 0.00%-0.00%; 95% interval for the before mean 0.00%-0.00% (t-interval over trials). After: 11.08% observed; no zero-event bound applies.\n    delta of means: 11.08 percentage points\n\nSUFFICIENCY  NOT MET\n    [pass] same-harness-and-options: harness sha256 identical; options identical\n    [FAIL] failure-reproduced-before: 95% interval for before mean is 0.00%-0.00%; passes if the lower bound is above 0\n    [FAIL] every-after-trial-below-every-before-trial: max after-trial rate 14.50% vs min before-trial rate 0.00% (distribution-free)\n    [FAIL] after-bound-tight-enough: duplicates were observed after the change, so no zero-event bound exists",
+      "details": {
+        "subject": {
+          "repoPath": "demo-repo",
+          "baseRef": "8f388b6",
+          "baseCommit": "8f388b6fcd9f82fc746e64e260662f023a797b55",
+          "fixRef": "9dce782",
+          "fixCommit": "9dce782e3587d89d29628d8f1b58afcb20bf0745"
+        },
+        "prior": null,
+        "execution": {
+          "options": {
+            "trials": 20,
+            "requests": 200,
+            "concurrency": 50,
+            "slowRate": 0.1,
+            "seed": 1000,
+            "settleMs": 300
+          },
+          "before": {
+            "mean": 0,
+            "min": 0,
+            "max": 0,
+            "trialsWithDuplicates": 0,
+            "totalRequests": 4000,
+            "totalDuplicateOrders": 0,
+            "commit": "8f388b6fcd9f82fc746e64e260662f023a797b55",
+            "trials": 20,
+            "meanInterval95": {
+              "lower": 0,
+              "upper": 0
+            }
+          },
+          "after": {
+            "mean": 0.11075000000000002,
+            "min": 0.065,
+            "max": 0.145,
+            "trialsWithDuplicates": 20,
+            "totalRequests": 4000,
+            "totalDuplicateOrders": 443,
+            "commit": "9dce782e3587d89d29628d8f1b58afcb20bf0745",
+            "trials": 20
+          },
+          "deltaMeanPctPoints": 11.075000000000001,
+          "harnessIdentical": true,
+          "bounds": {
+            "afterZeroEvents": null
+          },
+          "statement": "Mean duplicate-order rate 0.00% before (0 duplicate orders in 4000 requests, 20 trials) vs 11.08% after (443 in 4000 requests, 20 trials). Before range 0.00%-0.00%; 95% interval for the before mean 0.00%-0.00% (t-interval over trials). After: 11.08% observed; no zero-event bound applies."
+        },
+        "sufficiency": {
+          "met": false,
+          "checks": [
+            {
+              "name": "same-harness-and-options",
+              "pass": true,
+              "detail": "harness sha256 identical; options identical"
+            },
+            {
+              "name": "failure-reproduced-before",
+              "pass": false,
+              "detail": "95% interval for before mean is 0.00%-0.00%; passes if the lower bound is above 0"
+            },
+            {
+              "name": "every-after-trial-below-every-before-trial",
+              "pass": false,
+              "detail": "max after-trial rate 14.50% vs min before-trial rate 0.00% (distribution-free)"
+            },
+            {
+              "name": "after-bound-tight-enough",
+              "pass": false,
+              "detail": "duplicates were observed after the change, so no zero-event bound exists"
+            }
+          ]
+        }
+      },
+      "instrument": "incident-reenactment",
+      "kind": "execution",
+      "verdict": "refused",
+      "message": "REFUSED (incident-reenactment). Nothing is reported as fact because 1 claim(s) could not be verified.\n  - Change 9dce782 is supported as safe over 8f388b6: pass same-harness-and-options; FAIL failure-reproduced-before; FAIL every-after-trial-below-every-before-trial; FAIL after-bound-tight-enough\nThis message was produced by Imprimatur's refusal check, not by a model."
+    }
+  ],
+  "ship": "refused"
+}

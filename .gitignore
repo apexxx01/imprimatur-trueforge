@@ -1,0 +1,11 @@
+.run/
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+.claude/
+web/dist/
+web/.vercel/
+.vercel/
+.DS_Store

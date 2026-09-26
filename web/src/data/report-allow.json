@@ -1,0 +1,358 @@
+{
+  "recon": {
+    "commit": "9dce782e3587d89d29628d8f1b58afcb20bf0745",
+    "model": "groq/gpt-oss-120b",
+    "runs": 5
+  },
+  "reports": [
+    {
+      "claims": [
+        {
+          "text": "6c0a980 \"Add retry-with-timeout for payment gateway calls\" (Marcus Ohlsson, 2026-09-08) changed the suspected code; its message and diff mention none of [cancel, abort, signal, idempotency, dedup]",
+          "verified": true,
+          "how": "case-insensitive text search over the commit message and the traced diff"
+        },
+        {
+          "text": "\"idempotency\" already appeared in src/gateway.js at the parent of 6c0a980, yet that change never mentions it: the capability existed and the change did not use it",
+          "verified": true,
+          "how": "git grep at 6c0a980^ (present) + text search of the commit (absent)"
+        },
+        {
+          "text": "Why it was written this way: The checkout code was originally scaffolded to charge the cart total through the payment gateway and then record an order.",
+          "verified": true,
+          "how": "quotes found verbatim: 553999a message: \"Checkout charges the cart total through the payment gateway and record\""
+        },
+        {
+          "text": "Why it was written this way: In that original checkout implementation, the gateway charge request was built from the calculated amount and the cart customer id.",
+          "verified": true,
+          "how": "quotes found verbatim: 553999a diff: \"const charge = await gateway.charge({ amount, customer: cart.customerI\""
+        },
+        {
+          "text": "Why it was written this way: The order record was intended to keep the customer, items, amount, payment charge id, and the cart id as requestId.",
+          "verified": true,
+          "how": "quotes found verbatim: 553999a diff: \"return orders.create({\n+      customerId: cart.customerId,\n+      item\""
+        },
+        {
+          "text": "Why it was written this way: The original checkout change does not show an idempotency key being sent to the payment gateway; the shown charge payload contains amount and customer only.",
+          "verified": true,
+          "how": "quotes found verbatim: 553999a diff: \"gateway.charge({ amount, customer: cart.customerId });\""
+        },
+        {
+          "text": "Why it was written this way: The retry helper was added because support had observed customers stuck on the checkout spinner when the gateway was slow.",
+          "verified": true,
+          "how": "quotes found verbatim: 6c0a980 message: \"Support was seeing customers stuck on the checkout spinner whenever th\""
+        },
+        {
+          "text": "Why it was written this way: The author was trying to give each gateway attempt a 60ms budget, retry up to twice, and use a short backoff so a single slow call would not block checkout.",
+          "verified": true,
+          "how": "quotes found verbatim: 6c0a980 message: \"Give each attempt a 60ms budget and retry up to twice with a short bac\" | 6c0a980 diff: \"export async function withRetry(fn, { timeoutMs = 60, retries = 2, bac\""
+        },
+        {
+          "text": "Why it was written this way: The retry helper implements the timeout by racing the operation against a timer promise.",
+          "verified": true,
+          "how": "quotes found verbatim: 6c0a980 diff: \"return await Promise.race([fn(), timeout]);\" | 6c0a980 diff: \"timer = setTimeout(() => reject(new TimeoutError(timeoutMs)), timeoutM\""
+        },
+        {
+          "text": "Why it was written this way: When an attempt fails or times out, the helper records the error and, if retries remain, waits for the configured backoff before the next attempt.",
+          "verified": true,
+          "how": "quotes found verbatim: 6c0a980 diff: \"lastError = err;\n+      if (attempt < retries) await sleep(backoffMs);\""
+        },
+        {
+          "text": "Why it was written this way: The retry change does not show cancellation of the original operation after timeout; the shown code races fn() with timeout and then clears only the timer.",
+          "verified": true,
+          "how": "quotes found verbatim: 6c0a980 diff: \"return await Promise.race([fn(), timeout]);\" | 6c0a980 diff: \"finally {\n+      clearTimeout(timer);\n+    }\""
+        },
+        {
+          "text": "Why it was written this way: The retry change also does not show adding any idempotency data to checkout's gateway charge call; the only shown payment-call change is the separate retry helper.",
+          "verified": true,
+          "how": "quotes found verbatim: 553999a diff: \"const charge = await gateway.charge({ amount, customer: cart.customerI\" | 6c0a980 message: \"Add retry-with-timeout for payment gateway calls\""
+        }
+      ],
+      "dropped": [],
+      "summary": "- 6c0a980 \"Add retry-with-timeout for payment gateway calls\" (Marcus Ohlsson, 2026-09-08) changed the suspected code; its message and diff mention none of [cancel, abort, signal, idempotency, dedup]\n- \"idempotency\" already appeared in src/gateway.js at the parent of 6c0a980, yet that change never mentions it: the capability existed and the change did not use it\n- Why it was written this way: The checkout code was originally scaffolded to charge the cart total through the payment gateway and then record an order.\n- Why it was written this way: In that original checkout implementation, the gateway charge request was built from the calculated amount and the cart customer id.\n- Why it was written this way: The order record was intended to keep the customer, items, amount, payment charge id, and the cart id as requestId.\n- Why it was written this way: The original checkout change does not show an idempotency key being sent to the payment gateway; the shown charge payload contains amount and customer only.\n- Why it was written this way: The retry helper was added because support had observed customers stuck on the checkout spinner when the gateway was slow.\n- Why it was written this way: The author was trying to give each gateway attempt a 60ms budget, retry up to twice, and use a short backoff so a single slow call would not block checkout.\n- Why it was written this way: The retry helper implements the timeout by racing the operation against a timer promise.\n- Why it was written this way: When an attempt fails or times out, the helper records the error and, if retries remain, waits for the configured backoff before the next attempt.\n- Why it was written this way: The retry change does not show cancellation of the original operation after timeout; the shown code races fn() with timeout and then clears only the timer.\n- Why it was written this way: The retry change also does not show adding any idempotency data to checkout's gateway charge call; the only shown payment-call change is the separate retry helper.",
+      "details": {
+        "locations": [
+          "src/checkout.js:7-20",
+          "src/retry.js:13-36"
+        ],
+        "commits": [
+          {
+            "hash": "553999a02916d178f5e67146ce790f77a981962e",
+            "subject": "Scaffold order service",
+            "author": "Priya Nandakumar",
+            "date": "2026-08-24T10:32:00+05:30"
+          },
+          {
+            "hash": "6c0a9806af3852bdca29425cad091e57398c1c91",
+            "subject": "Add retry-with-timeout for payment gateway calls",
+            "author": "Marcus Ohlsson",
+            "date": "2026-09-08T16:05:00+02:00"
+          }
+        ]
+      },
+      "instrument": "git-archaeologist",
+      "kind": "history",
+      "verdict": "supported",
+      "message": "- 6c0a980 \"Add retry-with-timeout for payment gateway calls\" (Marcus Ohlsson, 2026-09-08) changed the suspected code; its message and diff mention none of [cancel, abort, signal, idempotency, dedup]\n- \"idempotency\" already appeared in src/gateway.js at the parent of 6c0a980, yet that change never mentions it: the capability existed and the change did not use it\n- Why it was written this way: The checkout code was originally scaffolded to charge the cart total through the payment gateway and then record an order.\n- Why it was written this way: In that original checkout implementation, the gateway charge request was built from the calculated amount and the cart customer id.\n- Why it was written this way: The order record was intended to keep the customer, items, amount, payment charge id, and the cart id as requestId.\n- Why it was written this way: The original checkout change does not show an idempotency key being sent to the payment gateway; the shown charge payload contains amount and customer only.\n- Why it was written this way: The retry helper was added because support had observed customers stuck on the checkout spinner when the gateway was slow.\n- Why it was written this way: The author was trying to give each gateway attempt a 60ms budget, retry up to twice, and use a short backoff so a single slow call would not block checkout.\n- Why it was written this way: The retry helper implements the timeout by racing the operation against a timer promise.\n- Why it was written this way: When an attempt fails or times out, the helper records the error and, if retries remain, waits for the configured backoff before the next attempt.\n- Why it was written this way: The retry change does not show cancellation of the original operation after timeout; the shown code races fn() with timeout and then clears only the timer.\n- Why it was written this way: The retry change also does not show adding any idempotency data to checkout's gateway charge call; the only shown payment-call change is the separate retry helper."
+    },
+    {
+      "claims": [
+        {
+          "text": "Recon prior: top hypothesis \"Missing idempotency key on checkout leads to duplicate charges on retries\": 4 of 5 independent cold reads (an agreement count, not a probability; not used in the safety decision)",
+          "verified": true,
+          "how": "counted from distinct runs in the recon result for base commit 9dce782 (groq/gpt-oss-120b)"
+        },
+        {
+          "text": "Tie-sensitivity: Top two clusters tie at 4 of 5. Their order is decided by a tie-break, and the clusterer's forced single-cluster assignment can move a score by one read (r4h1 at src/retry.js:10-31 is filed in cluster 1 but sits in cluster 2's file).",
+          "verified": true,
+          "how": "computed mechanically from the clusters' member locations"
+        },
+        {
+          "text": "Measured execution delta: Mean duplicate-order rate 11.08% before (443 duplicate orders in 4000 requests, 20 trials) vs 0.00% after (0 in 4000 requests, 20 trials). Before range 6.50%-14.50%; 95% interval for the before mean 10.16%-11.99% (t-interval over trials). After: 0 duplicates in 4000 requests, so the true per-request rate is below 0.075% at 95% confidence (one-sided, independence assumed); per 200-request trial, the chance of any duplicate is below 13.9% at 95% confidence (n=20 trials).",
+          "verified": true,
+          "how": "real runs of the repo's own harness in throwaway worktrees at 9dce782 and 8f388b6; same options and seeds; harness sha256 identical=true"
+        },
+        {
+          "text": "Change 8f388b6 is supported as safe over 9dce782",
+          "verified": true,
+          "how": "pass same-harness-and-options; pass failure-reproduced-before; pass every-after-trial-below-every-before-trial; pass after-bound-tight-enough"
+        }
+      ],
+      "dropped": [],
+      "summary": "EVIDENCE  9dce782 -> 8f388b6\n\n(1) RECON PRIOR  [agreement count, not a probability; not used in the sufficiency checks]\n    top hypothesis: 4 of 5 independent cold reads   (groq/gpt-oss-120b)\n    #1 4 of 5: Missing idempotency key on checkout leads to duplicate charges on retries\n    #2 4 of 5: withRetry timeout race allows original operation to continue, causing duplicate side‑effects\n    tie-sensitivity: Top two clusters tie at 4 of 5. Their order is decided by a tie-break, and the clusterer's forced single-cluster assignment can move a score by one read (r4h1 at src/retry.js:10-31 is filed in cluster 1 but sits in cluster 2's file).\n      r4h1 (src/retry.js:10-31) counted also in cluster 2 -> 5 of 5\n\n(2) EXECUTION DELTA  [measured]\n    Mean duplicate-order rate 11.08% before (443 duplicate orders in 4000 requests, 20 trials) vs 0.00% after (0 in 4000 requests, 20 trials). Before range 6.50%-14.50%; 95% interval for the before mean 10.16%-11.99% (t-interval over trials). After: 0 duplicates in 4000 requests, so the true per-request rate is below 0.075% at 95% confidence (one-sided, independence assumed); per 200-request trial, the chance of any duplicate is below 13.9% at 95% confidence (n=20 trials).\n    delta of means: -11.08 percentage points\n    bound assumptions: Exact one-sided bound for 0 events in n independent trials. Per-request treats the requests as independent (they share a gateway and a concurrency pool, so this is an approximation). Per-trial is the more conservative unit. Both describe only the sampled conditions (seeds, 10% slow-call rate, concurrency 50), not production.\n\nSUFFICIENCY  MET\n    [pass] same-harness-and-options: harness sha256 identical; options identical\n    [pass] failure-reproduced-before: 95% interval for before mean is 10.16%-11.99%; passes if the lower bound is above 0\n    [pass] every-after-trial-below-every-before-trial: max after-trial rate 0.00% vs min before-trial rate 6.50% (distribution-free)\n    [pass] after-bound-tight-enough: zero-event upper bound 0.075% at 95% confidence; passes if below 1%",
+      "details": {
+        "subject": {
+          "repoPath": "demo-repo",
+          "baseRef": "9dce782",
+          "baseCommit": "9dce782e3587d89d29628d8f1b58afcb20bf0745",
+          "fixRef": "8f388b6",
+          "fixCommit": "8f388b6fcd9f82fc746e64e260662f023a797b55"
+        },
+        "prior": {
+          "gating": false,
+          "model": "groq/gpt-oss-120b",
+          "statement": "top hypothesis: 4 of 5 independent cold reads",
+          "topCluster": {
+            "title": "Missing idempotency key on checkout leads to duplicate charges on retries",
+            "found": 4,
+            "of": 5
+          },
+          "runnerUp": {
+            "title": "withRetry timeout race allows original operation to continue, causing duplicate side‑effects",
+            "found": 4,
+            "of": 5
+          },
+          "tieSensitivity": {
+            "tied": true,
+            "candidates": [
+              {
+                "hypothesis": "r4h1",
+                "location": "src/retry.js:10-31",
+                "run": 4,
+                "filedIn": 1,
+                "spans": 2,
+                "ifAlsoCountedInOther": [
+                  {
+                    "cluster": 2,
+                    "score": "5 of 5"
+                  },
+                  {
+                    "cluster": 1,
+                    "score": "4 of 5 (unchanged)"
+                  }
+                ]
+              }
+            ],
+            "note": "Top two clusters tie at 4 of 5. Their order is decided by a tie-break, and the clusterer's forced single-cluster assignment can move a score by one read (r4h1 at src/retry.js:10-31 is filed in cluster 1 but sits in cluster 2's file)."
+          }
+        },
+        "execution": {
+          "options": {
+            "trials": 20,
+            "requests": 200,
+            "concurrency": 50,
+            "slowRate": 0.1,
+            "seed": 1000,
+            "settleMs": 300
+          },
+          "before": {
+            "mean": 0.11075000000000002,
+            "min": 0.065,
+            "max": 0.145,
+            "trialsWithDuplicates": 20,
+            "totalRequests": 4000,
+            "totalDuplicateOrders": 443,
+            "commit": "9dce782e3587d89d29628d8f1b58afcb20bf0745",
+            "trials": 20,
+            "meanInterval95": {
+              "lower": 0.10156778440568974,
+              "upper": 0.11993221559431029
+            }
+          },
+          "after": {
+            "mean": 0,
+            "min": 0,
+            "max": 0,
+            "trialsWithDuplicates": 0,
+            "totalRequests": 4000,
+            "totalDuplicateOrders": 0,
+            "commit": "8f388b6fcd9f82fc746e64e260662f023a797b55",
+            "trials": 20
+          },
+          "deltaMeanPctPoints": -11.075000000000001,
+          "harnessIdentical": true,
+          "bounds": {
+            "afterZeroEvents": {
+              "confidence": 0.95,
+              "perRequestN": 4000,
+              "perRequestUpper": 0.0007486526880178257,
+              "perTrialN": 20,
+              "perTrialUpper": 0.13910834066826516,
+              "assumptions": "Exact one-sided bound for 0 events in n independent trials. Per-request treats the requests as independent (they share a gateway and a concurrency pool, so this is an approximation). Per-trial is the more conservative unit. Both describe only the sampled conditions (seeds, 10% slow-call rate, concurrency 50), not production."
+            }
+          },
+          "statement": "Mean duplicate-order rate 11.08% before (443 duplicate orders in 4000 requests, 20 trials) vs 0.00% after (0 in 4000 requests, 20 trials). Before range 6.50%-14.50%; 95% interval for the before mean 10.16%-11.99% (t-interval over trials). After: 0 duplicates in 4000 requests, so the true per-request rate is below 0.075% at 95% confidence (one-sided, independence assumed); per 200-request trial, the chance of any duplicate is below 13.9% at 95% confidence (n=20 trials)."
+        },
+        "sufficiency": {
+          "met": true,
+          "checks": [
+            {
+              "name": "same-harness-and-options",
+              "pass": true,
+              "detail": "harness sha256 identical; options identical"
+            },
+            {
+              "name": "failure-reproduced-before",
+              "pass": true,
+              "detail": "95% interval for before mean is 10.16%-11.99%; passes if the lower bound is above 0"
+            },
+            {
+              "name": "every-after-trial-below-every-before-trial",
+              "pass": true,
+              "detail": "max after-trial rate 0.00% vs min before-trial rate 6.50% (distribution-free)"
+            },
+            {
+              "name": "after-bound-tight-enough",
+              "pass": true,
+              "detail": "zero-event upper bound 0.075% at 95% confidence; passes if below 1%"
+            }
+          ]
+        }
+      },
+      "instrument": "incident-reenactment",
+      "kind": "execution",
+      "verdict": "supported",
+      "message": "EVIDENCE  9dce782 -> 8f388b6\n\n(1) RECON PRIOR  [agreement count, not a probability; not used in the sufficiency checks]\n    top hypothesis: 4 of 5 independent cold reads   (groq/gpt-oss-120b)\n    #1 4 of 5: Missing idempotency key on checkout leads to duplicate charges on retries\n    #2 4 of 5: withRetry timeout race allows original operation to continue, causing duplicate side‑effects\n    tie-sensitivity: Top two clusters tie at 4 of 5. Their order is decided by a tie-break, and the clusterer's forced single-cluster assignment can move a score by one read (r4h1 at src/retry.js:10-31 is filed in cluster 1 but sits in cluster 2's file).\n      r4h1 (src/retry.js:10-31) counted also in cluster 2 -> 5 of 5\n\n(2) EXECUTION DELTA  [measured]\n    Mean duplicate-order rate 11.08% before (443 duplicate orders in 4000 requests, 20 trials) vs 0.00% after (0 in 4000 requests, 20 trials). Before range 6.50%-14.50%; 95% interval for the before mean 10.16%-11.99% (t-interval over trials). After: 0 duplicates in 4000 requests, so the true per-request rate is below 0.075% at 95% confidence (one-sided, independence assumed); per 200-request trial, the chance of any duplicate is below 13.9% at 95% confidence (n=20 trials).\n    delta of means: -11.08 percentage points\n    bound assumptions: Exact one-sided bound for 0 events in n independent trials. Per-request treats the requests as independent (they share a gateway and a concurrency pool, so this is an approximation). Per-trial is the more conservative unit. Both describe only the sampled conditions (seeds, 10% slow-call rate, concurrency 50), not production.\n\nSUFFICIENCY  MET\n    [pass] same-harness-and-options: harness sha256 identical; options identical\n    [pass] failure-reproduced-before: 95% interval for before mean is 10.16%-11.99%; passes if the lower bound is above 0\n    [pass] every-after-trial-below-every-before-trial: max after-trial rate 0.00% vs min before-trial rate 6.50% (distribution-free)\n    [pass] after-bound-tight-enough: zero-event upper bound 0.075% at 95% confidence; passes if below 1%"
+    },
+    {
+      "claims": [
+        {
+          "text": "Existing suite at 9dce782 (test/checkout.test.js): 1 test(s), all pass",
+          "verified": true,
+          "how": "measured: node --test in a throwaway worktree, exit code 0"
+        },
+        {
+          "text": "New test test/retry-timeout-side-effects.test.js at base 9dce782: passed 0/5, failed on an assertion 5/5, crashed 0/5",
+          "verified": true,
+          "how": "measured: 5 runs in a throwaway worktree (0 crash-repair attempt(s) used)"
+        },
+        {
+          "text": "New test test/retry-timeout-side-effects.test.js at fix 8f388b6: passed 5/5",
+          "verified": true,
+          "how": "measured: 5 runs in a throwaway worktree"
+        },
+        {
+          "text": "The new test closes the coverage gap: it fails on the buggy commit and passes on the fixed one",
+          "verified": true,
+          "how": "fails by assertion 5/5 at base, passes 5/5 at fix"
+        }
+      ],
+      "dropped": [],
+      "summary": "gap chosen (cold, by openai/gpt-5-5): Retrying a checkout after a payment attempt times out is untested for duplicate charges or duplicate orders when the timed-out attempt later completes.\nrationale: `Promise.race` can make the retry path look successful while the abandoned attempt is still running and able to perform real side effects. This matters because the bug only appears under real timing: a slow first gateway call, a fast retry, and then the original call finishing after checkout has already returned.\ntest saved to .run/testgap/9dce782-retry-timeout-side-effects.test.js\n- Existing suite at 9dce782 (test/checkout.test.js): 1 test(s), all pass\n- New test test/retry-timeout-side-effects.test.js at base 9dce782: passed 0/5, failed on an assertion 5/5, crashed 0/5\n- New test test/retry-timeout-side-effects.test.js at fix 8f388b6: passed 5/5\n- The new test closes the coverage gap: it fails on the buggy commit and passes on the fixed one",
+      "details": {
+        "gap": "Retrying a checkout after a payment attempt times out is untested for duplicate charges or duplicate orders when the timed-out attempt later completes.",
+        "rationale": "`Promise.race` can make the retry path look successful while the abandoned attempt is still running and able to perform real side effects. This matters because the bug only appears under real timing: a slow first gateway call, a fast retry, and then the original call finishing after checkout has already returned.",
+        "file": "test/retry-timeout-side-effects.test.js",
+        "saved": ".run/testgap/9dce782-retry-timeout-side-effects.test.js",
+        "repairs": 0,
+        "base": {
+          "commit": "9dce782e3587d89d29628d8f1b58afcb20bf0745",
+          "existing": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0
+          },
+          "runs": [
+            {
+              "passed": false,
+              "assertionFailure": true,
+              "ms": 224
+            },
+            {
+              "passed": false,
+              "assertionFailure": true,
+              "ms": 238
+            },
+            {
+              "passed": false,
+              "assertionFailure": true,
+              "ms": 241
+            },
+            {
+              "passed": false,
+              "assertionFailure": true,
+              "ms": 237
+            },
+            {
+              "passed": false,
+              "assertionFailure": true,
+              "ms": 233
+            }
+          ],
+          "lastOutputTail": "\n  error: |-\n    checkout must move money exactly once\n    \n    2 !== 1\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 1\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///private/var/folders/f9/hp9h6psx1sj0cf_w4b3hmf1w0000gn/T/imprimatur-wt-PX8poO/test/retry-timeout-side-effects.test.js:69:10)\n    async Test.run (node:internal/test_runner/test:1409:7)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 193.245833\n\n"
+        },
+        "fix": {
+          "commit": "8f388b6fcd9f82fc746e64e260662f023a797b55",
+          "existing": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0
+          },
+          "runs": [
+            {
+              "passed": true,
+              "assertionFailure": false,
+              "ms": 259
+            },
+            {
+              "passed": true,
+              "assertionFailure": false,
+              "ms": 272
+            },
+            {
+              "passed": true,
+              "assertionFailure": false,
+              "ms": 272
+            },
+            {
+              "passed": true,
+              "assertionFailure": false,
+              "ms": 276
+            },
+            {
+              "passed": true,
+              "assertionFailure": false,
+              "ms": 286
+            }
+          ],
+          "lastOutputTail": "TAP version 13\n# Subtest: retrying after a timed-out charge does not create duplicate side effects\nok 1 - retrying after a timed-out charge does not create duplicate side effects\n  ---\n  duration_ms: 183.59125\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 228.349125\n\n"
+        }
+      },
+      "instrument": "test-gap-hunter",
+      "kind": "testgen",
+      "verdict": "supported",
+      "message": "gap chosen (cold, by openai/gpt-5-5): Retrying a checkout after a payment attempt times out is untested for duplicate charges or duplicate orders when the timed-out attempt later completes.\nrationale: `Promise.race` can make the retry path look successful while the abandoned attempt is still running and able to perform real side effects. This matters because the bug only appears under real timing: a slow first gateway call, a fast retry, and then the original call finishing after checkout has already returned.\ntest saved to .run/testgap/9dce782-retry-timeout-side-effects.test.js\n- Existing suite at 9dce782 (test/checkout.test.js): 1 test(s), all pass\n- New test test/retry-timeout-side-effects.test.js at base 9dce782: passed 0/5, failed on an assertion 5/5, crashed 0/5\n- New test test/retry-timeout-side-effects.test.js at fix 8f388b6: passed 5/5\n- The new test closes the coverage gap: it fails on the buggy commit and passes on the fixed one"
+    }
+  ],
+  "ship": "completed"
+}

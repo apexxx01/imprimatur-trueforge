@@ -1,0 +1,119 @@
+{
+  "subject": {
+    "repoPath": "demo-repo",
+    "baseRef": "9dce782",
+    "baseCommit": "9dce782e3587d89d29628d8f1b58afcb20bf0745",
+    "fixRef": "8f388b6",
+    "fixCommit": "8f388b6fcd9f82fc746e64e260662f023a797b55"
+  },
+  "prior": {
+    "gating": false,
+    "model": "groq/gpt-oss-120b",
+    "statement": "top hypothesis: 4 of 5 independent cold reads",
+    "topCluster": {
+      "title": "Missing idempotency key on checkout leads to duplicate charges on retries",
+      "found": 4,
+      "of": 5
+    },
+    "runnerUp": {
+      "title": "withRetry timeout race allows original operation to continue, causing duplicate side‑effects",
+      "found": 4,
+      "of": 5
+    },
+    "tieSensitivity": {
+      "tied": true,
+      "candidates": [
+        {
+          "hypothesis": "r4h1",
+          "location": "src/retry.js:10-31",
+          "run": 4,
+          "filedIn": 1,
+          "spans": 2,
+          "ifAlsoCountedInOther": [
+            {
+              "cluster": 2,
+              "score": "5 of 5"
+            },
+            {
+              "cluster": 1,
+              "score": "4 of 5 (unchanged)"
+            }
+          ]
+        }
+      ],
+      "note": "Top two clusters tie at 4 of 5. Their order is decided by a tie-break, and the clusterer's forced single-cluster assignment can move a score by one read (r4h1 at src/retry.js:10-31 is filed in cluster 1 but sits in cluster 2's file)."
+    }
+  },
+  "execution": {
+    "options": {
+      "trials": 20,
+      "requests": 200,
+      "concurrency": 50,
+      "slowRate": 0.1,
+      "seed": 1000,
+      "settleMs": 300
+    },
+    "before": {
+      "mean": 0.11075000000000002,
+      "min": 0.065,
+      "max": 0.145,
+      "trialsWithDuplicates": 20,
+      "totalRequests": 4000,
+      "totalDuplicateOrders": 443,
+      "commit": "9dce782e3587d89d29628d8f1b58afcb20bf0745",
+      "trials": 20,
+      "meanInterval95": {
+        "lower": 0.10156778440568974,
+        "upper": 0.11993221559431029
+      }
+    },
+    "after": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "trialsWithDuplicates": 0,
+      "totalRequests": 4000,
+      "totalDuplicateOrders": 0,
+      "commit": "8f388b6fcd9f82fc746e64e260662f023a797b55",
+      "trials": 20
+    },
+    "deltaMeanPctPoints": -11.075000000000001,
+    "harnessIdentical": true,
+    "bounds": {
+      "afterZeroEvents": {
+        "confidence": 0.95,
+        "perRequestN": 4000,
+        "perRequestUpper": 0.0007486526880178257,
+        "perTrialN": 20,
+        "perTrialUpper": 0.13910834066826516,
+        "assumptions": "Exact one-sided bound for 0 events in n independent trials. Per-request treats the requests as independent (they share a gateway and a concurrency pool, so this is an approximation). Per-trial is the more conservative unit. Both describe only the sampled conditions (seeds, 10% slow-call rate, concurrency 50), not production."
+      }
+    },
+    "statement": "Mean duplicate-order rate 11.08% before (443 duplicate orders in 4000 requests, 20 trials) vs 0.00% after (0 in 4000 requests, 20 trials). Before range 6.50%-14.50%; 95% interval for the before mean 10.16%-11.99% (t-interval over trials). After: 0 duplicates in 4000 requests, so the true per-request rate is below 0.075% at 95% confidence (one-sided, independence assumed); per 200-request trial, the chance of any duplicate is below 13.9% at 95% confidence (n=20 trials)."
+  },
+  "sufficiency": {
+    "met": true,
+    "checks": [
+      {
+        "name": "same-harness-and-options",
+        "pass": true,
+        "detail": "harness sha256 identical; options identical"
+      },
+      {
+        "name": "failure-reproduced-before",
+        "pass": true,
+        "detail": "95% interval for before mean is 10.16%-11.99%; passes if the lower bound is above 0"
+      },
+      {
+        "name": "every-after-trial-below-every-before-trial",
+        "pass": true,
+        "detail": "max after-trial rate 0.00% vs min before-trial rate 6.50% (distribution-free)"
+      },
+      {
+        "name": "after-bound-tight-enough",
+        "pass": true,
+        "detail": "zero-event upper bound 0.075% at 95% confidence; passes if below 1%"
+      }
+    ]
+  }
+}

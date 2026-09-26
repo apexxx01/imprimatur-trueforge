@@ -1,0 +1,21 @@
+{
+ "note": "Cold Test Gap Hunter runs against 9dce782 (fix 8f388b6 used only to measure the test). Same SKILL.md; only the model differs. Source: .run/hunter-openai.out and the earlier Groq sample.",
+ "models": [
+  {
+   "model": "openai/gpt-5-5",
+   "runs": 6,
+   "discriminating": 6,
+   "failsBoth": 0,
+   "passesBoth": 0,
+   "noTest": 0
+  },
+  {
+   "model": "groq/gpt-oss-120b + qwen3.8-27b",
+   "runs": 6,
+   "discriminating": 0,
+   "failsBoth": 4,
+   "passesBoth": 1,
+   "noTest": 1
+  }
+ ]
+}

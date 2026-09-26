@@ -1,0 +1,490 @@
+{
+  "before": {
+    "ref": "9dce782",
+    "commit": "9dce782e3587d89d29628d8f1b58afcb20bf0745",
+    "options": {
+      "trials": 20,
+      "requests": 200,
+      "concurrency": 50,
+      "slowRate": 0.1,
+      "seed": 1000,
+      "settleMs": 300
+    },
+    "summary": {
+      "mean": 0.11075000000000002,
+      "min": 0.065,
+      "max": 0.145,
+      "trialsWithDuplicates": 20,
+      "totalRequests": 4000,
+      "totalDuplicateOrders": 443
+    },
+    "trials": [
+      {
+        "trial": 0,
+        "requests": 200,
+        "failedRequests": 1,
+        "ordersCreated": 223,
+        "distinctRequests": 200,
+        "duplicateOrders": 23,
+        "duplicateRate": 0.115,
+        "chargesExecuted": 223,
+        "elapsedMs": 525
+      },
+      {
+        "trial": 1,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 220,
+        "distinctRequests": 200,
+        "duplicateOrders": 20,
+        "duplicateRate": 0.1,
+        "chargesExecuted": 220,
+        "elapsedMs": 489
+      },
+      {
+        "trial": 2,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 221,
+        "distinctRequests": 200,
+        "duplicateOrders": 21,
+        "duplicateRate": 0.105,
+        "chargesExecuted": 221,
+        "elapsedMs": 422
+      },
+      {
+        "trial": 3,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 221,
+        "distinctRequests": 200,
+        "duplicateOrders": 21,
+        "duplicateRate": 0.105,
+        "chargesExecuted": 221,
+        "elapsedMs": 488
+      },
+      {
+        "trial": 4,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 223,
+        "distinctRequests": 200,
+        "duplicateOrders": 23,
+        "duplicateRate": 0.115,
+        "chargesExecuted": 223,
+        "elapsedMs": 495
+      },
+      {
+        "trial": 5,
+        "requests": 200,
+        "failedRequests": 1,
+        "ordersCreated": 224,
+        "distinctRequests": 200,
+        "duplicateOrders": 24,
+        "duplicateRate": 0.12,
+        "chargesExecuted": 224,
+        "elapsedMs": 540
+      },
+      {
+        "trial": 6,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 218,
+        "distinctRequests": 200,
+        "duplicateOrders": 18,
+        "duplicateRate": 0.09,
+        "chargesExecuted": 218,
+        "elapsedMs": 456
+      },
+      {
+        "trial": 7,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 226,
+        "distinctRequests": 200,
+        "duplicateOrders": 26,
+        "duplicateRate": 0.13,
+        "chargesExecuted": 226,
+        "elapsedMs": 455
+      },
+      {
+        "trial": 8,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 222,
+        "distinctRequests": 200,
+        "duplicateOrders": 22,
+        "duplicateRate": 0.11,
+        "chargesExecuted": 222,
+        "elapsedMs": 491
+      },
+      {
+        "trial": 9,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 225,
+        "distinctRequests": 200,
+        "duplicateOrders": 25,
+        "duplicateRate": 0.125,
+        "chargesExecuted": 225,
+        "elapsedMs": 462
+      },
+      {
+        "trial": 10,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 229,
+        "distinctRequests": 200,
+        "duplicateOrders": 29,
+        "duplicateRate": 0.145,
+        "chargesExecuted": 229,
+        "elapsedMs": 469
+      },
+      {
+        "trial": 11,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 220,
+        "distinctRequests": 200,
+        "duplicateOrders": 20,
+        "duplicateRate": 0.1,
+        "chargesExecuted": 220,
+        "elapsedMs": 493
+      },
+      {
+        "trial": 12,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 220,
+        "distinctRequests": 200,
+        "duplicateOrders": 20,
+        "duplicateRate": 0.1,
+        "chargesExecuted": 220,
+        "elapsedMs": 425
+      },
+      {
+        "trial": 13,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 219,
+        "distinctRequests": 200,
+        "duplicateOrders": 19,
+        "duplicateRate": 0.095,
+        "chargesExecuted": 219,
+        "elapsedMs": 425
+      },
+      {
+        "trial": 14,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 220,
+        "distinctRequests": 200,
+        "duplicateOrders": 20,
+        "duplicateRate": 0.1,
+        "chargesExecuted": 220,
+        "elapsedMs": 424
+      },
+      {
+        "trial": 15,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 213,
+        "distinctRequests": 200,
+        "duplicateOrders": 13,
+        "duplicateRate": 0.065,
+        "chargesExecuted": 213,
+        "elapsedMs": 481
+      },
+      {
+        "trial": 16,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 229,
+        "distinctRequests": 200,
+        "duplicateOrders": 29,
+        "duplicateRate": 0.145,
+        "chargesExecuted": 229,
+        "elapsedMs": 489
+      },
+      {
+        "trial": 17,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 228,
+        "distinctRequests": 200,
+        "duplicateOrders": 28,
+        "duplicateRate": 0.14,
+        "chargesExecuted": 228,
+        "elapsedMs": 470
+      },
+      {
+        "trial": 18,
+        "requests": 200,
+        "failedRequests": 1,
+        "ordersCreated": 220,
+        "distinctRequests": 200,
+        "duplicateOrders": 20,
+        "duplicateRate": 0.1,
+        "chargesExecuted": 220,
+        "elapsedMs": 528
+      },
+      {
+        "trial": 19,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 222,
+        "distinctRequests": 200,
+        "duplicateOrders": 22,
+        "duplicateRate": 0.11,
+        "chargesExecuted": 222,
+        "elapsedMs": 427
+      }
+    ],
+    "harnessSha256": "09ac2e4e81c3af49fc81df231814d1aeb21f2e758e0b44174300459dc2086893",
+    "wallMs": 9515
+  },
+  "after": {
+    "ref": "8f388b6",
+    "commit": "8f388b6fcd9f82fc746e64e260662f023a797b55",
+    "options": {
+      "trials": 20,
+      "requests": 200,
+      "concurrency": 50,
+      "slowRate": 0.1,
+      "seed": 1000,
+      "settleMs": 300
+    },
+    "summary": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "trialsWithDuplicates": 0,
+      "totalRequests": 4000,
+      "totalDuplicateOrders": 0
+    },
+    "trials": [
+      {
+        "trial": 0,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 509
+      },
+      {
+        "trial": 1,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 517
+      },
+      {
+        "trial": 2,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 514
+      },
+      {
+        "trial": 3,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 517
+      },
+      {
+        "trial": 4,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 500
+      },
+      {
+        "trial": 5,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 513
+      },
+      {
+        "trial": 6,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 502
+      },
+      {
+        "trial": 7,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 517
+      },
+      {
+        "trial": 8,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 494
+      },
+      {
+        "trial": 9,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 511
+      },
+      {
+        "trial": 10,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 510
+      },
+      {
+        "trial": 11,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 514
+      },
+      {
+        "trial": 12,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 504
+      },
+      {
+        "trial": 13,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 498
+      },
+      {
+        "trial": 14,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 505
+      },
+      {
+        "trial": 15,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 506
+      },
+      {
+        "trial": 16,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 517
+      },
+      {
+        "trial": 17,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 506
+      },
+      {
+        "trial": 18,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 524
+      },
+      {
+        "trial": 19,
+        "requests": 200,
+        "failedRequests": 0,
+        "ordersCreated": 200,
+        "distinctRequests": 200,
+        "duplicateOrders": 0,
+        "duplicateRate": 0,
+        "chargesExecuted": 200,
+        "elapsedMs": 512
+      }
+    ],
+    "harnessSha256": "09ac2e4e81c3af49fc81df231814d1aeb21f2e758e0b44174300459dc2086893",
+    "wallMs": 10254
+  }
+}

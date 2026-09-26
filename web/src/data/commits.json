@@ -1,0 +1,30 @@
+[
+ {
+  "hash": "553999a",
+  "author": "Priya Nandakumar",
+  "date": "2026-08-24T10:32:00+05:30",
+  "subject": "Scaffold order service",
+  "body": "Checkout charges the cart total through the payment gateway and records an order. In-memory order store and a mock gateway for local dev."
+ },
+ {
+  "hash": "6c0a980",
+  "author": "Marcus Ohlsson",
+  "date": "2026-09-08T16:05:00+02:00",
+  "subject": "Add retry-with-timeout for payment gateway calls",
+  "body": "Support was seeing customers stuck on the checkout spinner whenever the gateway had a slow moment. Give each attempt a 60ms budget and retry up to twice with a short backoff so a single slow call no longer blocks checkout. Should noticeably improve checkout reliability."
+ },
+ {
+  "hash": "9dce782",
+  "author": "apexxx01",
+  "date": "2026-09-26T10:52:10+05:30",
+  "subject": "Add load-test harness for checkout",
+  "body": "Runs many trials of concurrent checkouts against the mock gateway and reports mean/min/max duplicate-order rate per logical request. Supports --json for machine-readable output."
+ },
+ {
+  "hash": "8f388b6",
+  "author": "apexxx01",
+  "date": "2026-09-26T10:52:36+05:30",
+  "subject": "Fix duplicate orders on payment retry with idempotency key",
+  "body": "The retry wrapper races each attempt against a timeout but cannot cancel the losing attempt, and each attempt created its own order. A slow first attempt and its retry could both succeed, producing two charges' worth of orders for one checkout. Generate one idempotency key per logical request and thread it through every attempt: the gateway dedupes the charge on it and the order store returns the existing order for a repeated key."
+ }
+]
