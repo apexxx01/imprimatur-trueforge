@@ -6,7 +6,7 @@
 
 > Autonomy without evidence is chaos with confidence.
 
-Live site (recorded real runs): https://web-kohl-seven-42.vercel.app
+Live site (recorded real runs): https://imprimatur-agent.vercel.app
 
 ## What it does
 
